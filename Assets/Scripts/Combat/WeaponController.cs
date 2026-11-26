@@ -1,0 +1,185 @@
+
+using UnityEngine;
+using System.Collections;
+
+public class WeaponController : MonoBehaviour
+{
+    [Header("Referências")]
+    [SerializeField] private PlayerAmmo playerAmmo;
+    [SerializeField] private AimController aimController;
+    [SerializeField] private PlayerAnimator playerAnimator;
+    [SerializeField] private Transform firePoint;
+    [SerializeField] private GameObject projectilePrefab;
+
+    [Header("Configurações da arma")]
+    [SerializeField] private float damage = 25f;
+    [SerializeField] private float projectileSpeed = 15f;
+    [SerializeField] private float fireRate = 0.6f;
+
+    [Header("Posicionamento do disparo")]
+    [SerializeField] private float firePointDistance = 0.6f;
+
+    [Header("Recarga")]
+    [SerializeField] private float reloadTime = 2f;
+
+    private float nextFireTime;
+    private bool isReloading;
+    private bool isFiring;
+
+    void Update()
+    {
+        UpdateFirePoint();
+        HandleInput();
+    }
+
+    // Atualiza a posição do ponto de disparo
+    void UpdateFirePoint()
+    {
+        if (aimController == null || firePoint == null)
+            return;
+
+        Vector2 direction = aimController.AimDirection.normalized;
+
+        Vector3 offset = new Vector3(
+            direction.x * firePointDistance,
+            direction.y * firePointDistance,
+            0f
+        );
+
+        firePoint.position = transform.position + offset;
+    }
+
+    // Controla os comandos do jogador
+    void HandleInput()
+    {
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            StartReload();
+        }
+
+        if (isReloading)
+        {
+            StopFiringAnimation();
+            return;
+        }
+
+        // Disparo automático enquanto o botão estiver pressionado
+        if (Input.GetMouseButton(0))
+        {
+            TryShoot();
+        }
+        else
+        {
+            StopFiringAnimation();
+        }
+    }
+
+    // Verifica se o disparo pode acontecer
+    void TryShoot()
+    {
+        if (playerAmmo == null ||
+            aimController == null ||
+            firePoint == null ||
+            projectilePrefab == null)
+        {
+            return;
+        }
+
+        if (!playerAmmo.HasAmmo())
+        {
+            StopFiringAnimation();
+            return;
+        }
+
+        if (Time.time < nextFireTime)
+            return;
+
+        Shoot();
+    }
+
+    // Executa o disparo
+    void Shoot()
+    {
+        if (!playerAmmo.UseAmmo())
+            return;
+
+        Vector2 direction = aimController.AimDirection.normalized;
+
+        // Calcula a rotação do projétil
+        float angle = Mathf.Atan2(
+            direction.y,
+            direction.x
+        ) * Mathf.Rad2Deg;
+        Quaternion projectileRotation = Quaternion.Euler(0f, 0f, angle);
+
+        // Cria o projétil
+        GameObject projectile = Instantiate(
+            projectilePrefab,
+            firePoint.position,
+            projectileRotation
+        );
+
+        // Inicializa o movimento e o dano
+        Projectile projectileScript =
+            projectile.GetComponent<Projectile>();
+
+        if (projectileScript != null)
+        {
+            projectileScript.Initialize(
+                direction,
+                projectileSpeed,
+                damage
+            );
+        }
+
+        // Define o próximo disparo
+        nextFireTime = Time.time + fireRate;
+
+        // Ativa a animação apenas no início da sequência de disparos
+        if (!isFiring && playerAnimator != null)
+        {
+            playerAnimator.SetShooting(true);
+        }
+
+        isFiring = true;
+    }
+
+    // Finaliza o estado de disparo
+    void StopFiringAnimation()
+    {
+        if (!isFiring)
+            return;
+
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetShooting(false);
+        }
+
+        isFiring = false;
+    }
+
+    // Inicia a recarga
+    void StartReload()
+    {
+        if (isReloading || playerAmmo == null)
+            return;
+
+        if (!playerAmmo.CanReload())
+            return;
+
+        StartCoroutine(ReloadCoroutine());
+    }
+
+    IEnumerator ReloadCoroutine()
+    {
+        isReloading = true;
+
+        StopFiringAnimation();
+
+        yield return new WaitForSeconds(reloadTime);
+
+        playerAmmo.Reload();
+
+        isReloading = false;
+    }
+}
