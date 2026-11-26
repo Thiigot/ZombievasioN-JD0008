@@ -37,12 +37,10 @@ public class EnemyAttack : MonoBehaviour
 
     private void FindPlayer()
     {
-        GameObject playerObject =
-            GameObject.FindGameObjectWithTag("Player");
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
 
         if (playerObject == null)
         {
-            Debug.LogError($"{name}: Player não encontrado!");
             return;
         }
 
@@ -101,18 +99,15 @@ public class EnemyAttack : MonoBehaviour
 
         if (!IsPlayerInAttackRange())
         {
-            Debug.Log($"{name}: Player escapou do ataque!");
             return;
         }
 
-        HealthSystem playerHealth =
-            player.GetComponent<HealthSystem>();
+        HealthSystem playerHealth = player.GetComponent<HealthSystem>();
 
         if (playerHealth == null || playerHealth.IsDead)
             return;
 
         playerHealth.TakeDamage(damage);
 
-        Debug.Log($"{name}: acertou o Player! Dano: {damage}");
     }
 }

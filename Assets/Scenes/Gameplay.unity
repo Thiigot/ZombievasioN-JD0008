@@ -1038,7 +1038,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerController: {fileID: 634773626}
-  aimController: {fileID: 0}
+  aimController: {fileID: 634773629}
 --- !u!114 &634773629
 MonoBehaviour:
   m_ObjectHideFlags: 0

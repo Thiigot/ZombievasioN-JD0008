@@ -35,13 +35,6 @@ public class EnemyWakeUp : MonoBehaviour
                 player = playerObject.transform;
         }
 
-        if (player == null)
-        {
-            Debug.LogError($"{name}: Player não encontrado!");
-            enabled = false;
-            return;
-        }
-
         IsAwake = false;
         IsWakingUp = false;
 
@@ -78,15 +71,12 @@ public class EnemyWakeUp : MonoBehaviour
         enemyAnimator.SetDirection(direction);
         enemyAnimator.SetAwake(true);
 
-        Debug.Log($"{name}: começou a acordar!");
     }
 
     private void HandleWakeUpFinished()
     {
         if (!IsWakingUp)
             return;
-
-        Debug.Log($"{name}: animação WakeUp finalizada!");
 
         StartCoroutine(FinishWakeUp());
     }
@@ -97,9 +87,6 @@ public class EnemyWakeUp : MonoBehaviour
 
         IsWakingUp = false;
         IsAwake = true;
-
-        Debug.Log($"{name}: está pronto para perseguir!");
-
         OnWakeUpCompleted?.Invoke();
     }
 

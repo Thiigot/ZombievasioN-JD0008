@@ -363,7 +363,7 @@ MonoBehaviour:
   enemyWakeUp: {fileID: 5653198623253152565}
   enemyAttack: {fileID: 159133189183759945}
   enemyHealth: {fileID: 3078850837178809498}
-  movementSpeed: 0.7
+  movementSpeed: 1
   attackCooldown: 1
   attackAnimationDuration: 1.2
   deathAnimationDuration: 1.5

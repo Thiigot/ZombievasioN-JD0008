@@ -2,6 +2,7 @@
 using UnityEngine;
 using System.Collections;
 using System.IO;
+using System;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyController : MonoBehaviour
@@ -24,7 +25,6 @@ public class EnemyController : MonoBehaviour
 
     [Header("Ataque")]
     [SerializeField] private float attackCooldown = 1f;
-    [SerializeField] private float attackAnimationDuration = 1.2f;
 
     private bool attackDamageApplied;
 
@@ -124,10 +124,10 @@ public class EnemyController : MonoBehaviour
         if (isDead || !isMoving || isAttacking)
             return;
 
-        // Movimentação do inimigo
-        Vector2 newPosition = rb.position + movementDirection * movementSpeed * Time.fixedDeltaTime;
-        rb.MovePosition(newPosition);
-    }
+            // Movimentação do inimigo
+            Vector2 newPosition = rb.position + movementDirection * movementSpeed * Time.fixedDeltaTime;
+            rb.MovePosition(newPosition);
+        }
 
     private void StartAttack()
     {

@@ -39,8 +39,6 @@ public class EnemyHealth : MonoBehaviour
 
         CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
 
-        Debug.Log($"{name} recebeu {damage} de dano. Vida: {CurrentHealth}/{maxHealth}");
-
         if (CurrentHealth <= 0f)
         {
             Die();
@@ -90,9 +88,6 @@ public class EnemyHealth : MonoBehaviour
         {
             col.enabled = false;
         }
-
-        Debug.Log($"{name}: morreu! Colisões desativadas.");
-
         OnDeath?.Invoke();
     }
 }
