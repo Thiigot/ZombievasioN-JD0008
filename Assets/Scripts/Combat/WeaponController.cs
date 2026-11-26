@@ -4,22 +4,23 @@ using System.Collections;
 
 public class WeaponController : MonoBehaviour
 {
-    [Header("Referências")]
+    [Header("References")]
     [SerializeField] private PlayerAmmo playerAmmo;
     [SerializeField] private AimController aimController;
     [SerializeField] private PlayerAnimator playerAnimator;
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject projectilePrefab;
+    [SerializeField] private GameManager gameManager;
 
-    [Header("Configurações da arma")]
+    [Header("Weapon Settings")]
     [SerializeField] private float damage = 25f;
     [SerializeField] private float projectileSpeed = 15f;
     [SerializeField] private float fireRate = 0.6f;
 
-    [Header("Posicionamento do disparo")]
+    [Header("FirePoint Setting")]
     [SerializeField] private float firePointDistance = 0.6f;
 
-    [Header("Recarga")]
+    [Header("Reload")]
     [SerializeField] private float reloadTime = 2f;
 
     private float nextFireTime;
@@ -28,11 +29,42 @@ public class WeaponController : MonoBehaviour
 
     void Update()
     {
+        if (gameManager.IsPaused)
+            return;
         UpdateFirePoint();
         HandleInput();
     }
 
-    // Atualiza a posição do ponto de disparo
+
+    #region INPUT
+    //Controla os comandos do jogador
+    void HandleInput()
+    {
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            StartReload();
+        }
+
+        if (isReloading)
+        {
+            StopFiringAnimation();
+            return;
+        }
+
+        //Disparo automático enquanto o botão estiver pressionado
+        if (Input.GetMouseButton(0))
+        {
+            TryShoot();
+        }
+        else
+        {
+            StopFiringAnimation();
+        }
+    }
+    #endregion
+
+    #region ANIMATION AND POSITION
+    //Atualiza a posição do ponto de disparo
     void UpdateFirePoint()
     {
         if (aimController == null || firePoint == null)
@@ -48,33 +80,23 @@ public class WeaponController : MonoBehaviour
 
         firePoint.position = transform.position + offset;
     }
-
-    // Controla os comandos do jogador
-    void HandleInput()
+    //Finaliza o estado de disparo
+    void StopFiringAnimation()
     {
-        if (Input.GetKeyDown(KeyCode.R))
-        {
-            StartReload();
-        }
-
-        if (isReloading)
-        {
-            StopFiringAnimation();
+        if (!isFiring)
             return;
+
+        if (playerAnimator != null)
+        {
+            playerAnimator.SetShooting(false);
         }
 
-        // Disparo automático enquanto o botão estiver pressionado
-        if (Input.GetMouseButton(0))
-        {
-            TryShoot();
-        }
-        else
-        {
-            StopFiringAnimation();
-        }
+        isFiring = false;
     }
+    #endregion 
 
-    // Verifica se o disparo pode acontecer
+    #region SHOOT
+    //Verifica se o disparo pode acontecer
     void TryShoot()
     {
         if (playerAmmo == null ||
@@ -97,7 +119,7 @@ public class WeaponController : MonoBehaviour
         Shoot();
     }
 
-    // Executa o disparo
+    //Executa o disparo
     void Shoot()
     {
         if (!playerAmmo.UseAmmo())
@@ -105,21 +127,21 @@ public class WeaponController : MonoBehaviour
 
         Vector2 direction = aimController.AimDirection.normalized;
 
-        // Calcula a rotação do projétil
+        //Calcula a rotação do projétil
         float angle = Mathf.Atan2(
             direction.y,
             direction.x
         ) * Mathf.Rad2Deg;
         Quaternion projectileRotation = Quaternion.Euler(0f, 0f, angle);
 
-        // Cria o projétil
+        //Cria o projétil
         GameObject projectile = Instantiate(
             projectilePrefab,
             firePoint.position,
             projectileRotation
         );
 
-        // Inicializa o movimento e o dano
+        //Inicializa o movimento e o dano
         Projectile projectileScript =
             projectile.GetComponent<Projectile>();
 
@@ -132,10 +154,10 @@ public class WeaponController : MonoBehaviour
             );
         }
 
-        // Define o próximo disparo
+        //CoolDown do disparo
         nextFireTime = Time.time + fireRate;
 
-        // Ativa a animação apenas no início da sequência de disparos
+        //Ativa a animação apenas no início da sequência de disparos
         if (!isFiring && playerAnimator != null)
         {
             playerAnimator.SetShooting(true);
@@ -143,22 +165,10 @@ public class WeaponController : MonoBehaviour
 
         isFiring = true;
     }
+    #endregion
 
-    // Finaliza o estado de disparo
-    void StopFiringAnimation()
-    {
-        if (!isFiring)
-            return;
-
-        if (playerAnimator != null)
-        {
-            playerAnimator.SetShooting(false);
-        }
-
-        isFiring = false;
-    }
-
-    // Inicia a recarga
+    #region RELOAD
+    //Inicia a recarga
     void StartReload()
     {
         if (isReloading || playerAmmo == null)
@@ -182,4 +192,5 @@ public class WeaponController : MonoBehaviour
 
         isReloading = false;
     }
+    #endregion
 }

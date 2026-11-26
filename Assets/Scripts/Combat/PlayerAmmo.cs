@@ -4,7 +4,7 @@ using System;
 
 public class PlayerAmmo : MonoBehaviour
 {
-    [Header("Configurações")]
+    [Header("Settings")]
     [SerializeField] private int magazineCapacity = 30;
     [SerializeField] private int startingReserveAmmo = 90;
 
@@ -19,6 +19,7 @@ public class PlayerAmmo : MonoBehaviour
         ReserveAmmo = startingReserveAmmo;
     }
 
+    #region AMMO CHANGE
     public bool HasAmmo()
     {
         return CurrentAmmo > 0;
@@ -35,7 +36,20 @@ public class PlayerAmmo : MonoBehaviour
 
         return true;
     }
+    public void AddReserveAmmo(int amount)
+    {
+        if (amount <= 0)
+            return;
 
+        int previousAmmo = ReserveAmmo;
+
+        ReserveAmmo += amount;
+
+        NotifyAmmoChanged();
+    }
+    #endregion
+
+    #region RELOAD
     public bool CanReload()
     {
         return CurrentAmmo < magazineCapacity
@@ -61,4 +75,6 @@ public class PlayerAmmo : MonoBehaviour
     {
         OnAmmoChanged?.Invoke(CurrentAmmo, ReserveAmmo);
     }
+    #endregion
+
 }

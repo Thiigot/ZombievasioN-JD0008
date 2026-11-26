@@ -6,21 +6,21 @@ using UnityEditor.ShaderGraph;
 
 public class PlayerHUD : MonoBehaviour
 {
-    [Header("Referências do jogador")]
+    [Header("References")]
     [SerializeField] private HealthSystem healthSystem;
     [SerializeField] private PlayerAmmo playerAmmo;
 
-    [Header("Retrato")]
+    [Header("Portrait")]
     [SerializeField] private Image portraitImage;
     [SerializeField] private Sprite portraitSprite;
 
-    [Header("Interface de vida")]
+    [Header("Health UI")]
     [SerializeField] private Slider healthBar;
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private Image fill;
     public Gradient healthColor;
 
-    [Header("Interface de munição")]
+    [Header("Ammo UI")]
     [SerializeField] private TMP_Text ammoText;
 
     void OnEnable()
@@ -34,11 +34,11 @@ public class PlayerHUD : MonoBehaviour
 
     void Start()
     {
-        // Configura o retrato
+        //Configura o retrato
         if (portraitImage != null)
             portraitImage.sprite = portraitSprite;
 
-        // Atualiza a interface com os valores iniciais
+        //Atualiza a interface com os valores iniciais
         if (healthSystem != null)
         {
             UpdateHealthUI(
@@ -65,7 +65,8 @@ public class PlayerHUD : MonoBehaviour
             playerAmmo.OnAmmoChanged -= UpdateAmmoUI;
     }
 
-    // Atualiza a barra e o texto de vida
+    #region AMMO/HEALTH UI
+    //Atualiza a barra e o texto de vida
     void UpdateHealthUI(float currentHealth, float maxHealth)
     {
         if (healthBar != null)
@@ -75,17 +76,10 @@ public class PlayerHUD : MonoBehaviour
             fill.color = healthColor.Evaluate(healthBar.normalizedValue);
             healthText.color = healthColor.Evaluate(healthBar.normalizedValue);
         }
-
-        //if (healthText != null)
-        //{
-        //    healthText.text =
-        //        Mathf.CeilToInt(currentHealth) + " / " +
-        //        Mathf.CeilToInt(maxHealth);
-        //}
         
     }
 
-    // Atualiza o texto de munição
+    //Atualiza o texto de munição
     void UpdateAmmoUI(int currentAmmo, int reserveAmmo)
     {
         if (ammoText == null)
@@ -98,7 +92,6 @@ public class PlayerHUD : MonoBehaviour
             "<color=" + currentColor + ">" + currentAmmo + "</color>" +
             "/" +
             "<color=" + reserveColor + ">" + reserveAmmo + "</color>";
-
-
     }
+    #endregion
 }

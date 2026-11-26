@@ -12,7 +12,7 @@ public class HealthSystem : MonoBehaviour
 
     public bool IsDead => CurrentHealth <= 0f;
 
-    // Eventos para comunicar alterações à interface
+    //Eventos para comunicar alterações à interface
     public event Action<float, float> OnHealthChanged;
     public event Action OnDeath;
 
@@ -21,7 +21,8 @@ public class HealthSystem : MonoBehaviour
         CurrentHealth = maxHealth;
     }
 
-    // Receber dano
+    #region HP
+    //Receber dano
     public void TakeDamage(float damage)
     {
         if (IsDead || damage <= 0f)
@@ -37,7 +38,7 @@ public class HealthSystem : MonoBehaviour
         }
     }
 
-    // Recuperar vida
+    //Recuperar vida
     public void Heal(float amount)
     {
         if (IsDead || amount <= 0f)
@@ -48,7 +49,7 @@ public class HealthSystem : MonoBehaviour
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
     }
 
-    // Definir vida máxima
+    //Definir vida máxima
     public void SetMaxHealth(float newMaxHealth, bool refillHealth = true)
     {
         maxHealth = Mathf.Max(1f, newMaxHealth);
@@ -60,4 +61,5 @@ public class HealthSystem : MonoBehaviour
 
         OnHealthChanged?.Invoke(CurrentHealth, maxHealth);
     }
+    #endregion
 }

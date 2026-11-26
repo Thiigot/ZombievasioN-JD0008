@@ -5,42 +5,37 @@ using System.Collections;
 
 public class EnemyWakeUp : MonoBehaviour
 {
-    [Header("Referências")]
+    [Header("References")]
     private Transform player;
     [SerializeField] private EnemyAnimator enemyAnimator;
+    [SerializeField] private GameObject attackpoint;
 
-    [Header("Configurações")]
+    [Header("Settings")]
     [SerializeField] private float wakeUpDistance = 6f;
     [SerializeField] private float idleAfterWakeUp = 0.5f;
 
     public bool IsAwake { get; private set; }
     public bool IsWakingUp { get; private set; }
-
     public event Action OnWakeUpCompleted;
 
     private void Awake()
     {
-        if (enemyAnimator == null)
-            enemyAnimator = GetComponentInChildren<EnemyAnimator>();
+        attackpoint.SetActive(false);
     }
 
     private void Start()
     {
+        //Identifica player na cena
         if (player == null)
         {
-            GameObject playerObject =
-                GameObject.FindGameObjectWithTag("Player");
-
-            if (playerObject != null)
-                player = playerObject.transform;
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");            
+            player = playerObject.transform;
         }
 
         IsAwake = false;
         IsWakingUp = false;
-
         enemyAnimator.SetAwake(false);
         enemyAnimator.SetMoving(false);
-
         enemyAnimator.OnWakeUpFinished += HandleWakeUpFinished;
     }
 
@@ -49,15 +44,13 @@ public class EnemyWakeUp : MonoBehaviour
         if (IsAwake || player == null)
             return;
 
-        float distance = Vector2.Distance(
-            transform.position,
-            player.position
-        );
-
+        //Verifica distancia do player para triggar
+        float distance = Vector2.Distance(transform.position, player.position);
         if (distance <= wakeUpDistance)
             StartWakeUp();
     }
 
+    #region WAKEUP START/FINISH
     private void StartWakeUp()
     {
         if (IsAwake || IsWakingUp)
@@ -65,34 +58,35 @@ public class EnemyWakeUp : MonoBehaviour
 
         IsWakingUp = true;
 
-        Vector2 direction =
-            (Vector2)(player.position - transform.position);
+        //Vector2 direction = (Vector2)(player.position - transform.position);
+        //enemyAnimator.SetDirection(direction);
 
-        enemyAnimator.SetDirection(direction);
+        enemyAnimator.SetDirection(Vector2.down);
         enemyAnimator.SetAwake(true);
-
     }
 
+    //Trigga no animator quando finaliza animação de wake up
     private void HandleWakeUpFinished()
     {
         if (!IsWakingUp)
             return;
-
         StartCoroutine(FinishWakeUp());
     }
 
+    //Inicializa inimigo de fato após wake up
     private IEnumerator FinishWakeUp()
     {
         yield return new WaitForSeconds(idleAfterWakeUp);
 
+        attackpoint.SetActive(true);
         IsWakingUp = false;
         IsAwake = true;
         OnWakeUpCompleted?.Invoke();
     }
+    #endregion
 
     private void OnDestroy()
     {
-        if (enemyAnimator != null)
-            enemyAnimator.OnWakeUpFinished -= HandleWakeUpFinished;
+        enemyAnimator.OnWakeUpFinished -= HandleWakeUpFinished;
     }
 }

@@ -1,94 +1,112 @@
-using UnityEngine;
-using UnityEngine.UI;             
-using UnityEngine.SceneManagement; 
-using System.Collections;
-using TMPro;
-using System.Collections.Generic;
 
+using UnityEngine;
+using System.Collections;
+using UnityEngine.UI;
+using TMPro;
+using Unity.VisualScripting;
 
 public class PlayerController : MonoBehaviour
 {
-    
-
+    [Header("Movement")]
     public float speed = 1.0f;
+
     private Rigidbody2D rb;
-    private Animator animator;
     private Vector2 movementDirection;
     private Vector2 lastDirection = Vector2.down;
 
+    [Header("References")]
     [SerializeField] private PlayerAnimator playerAnimator;
-    public Vector2 MovementDirection => movementDirection;
+    [SerializeField] private HealthSystem healthSystem;
+    [SerializeField] private GameManager gameManager;
 
-    void Start()
+    private bool isDead;
+    public Vector2 MovementDirection => movementDirection;
+    public bool IsDead => isDead;
+
+    private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        animator = GetComponent<Animator>();
     }
 
-    void Update()
+    #region DEATH MANAGEMENT
+    private void OnEnable()
     {
+        healthSystem.OnDeath += HandleDeath;
+    }
+
+    private void OnDisable()
+    {
+        healthSystem.OnDeath -= HandleDeath;
+    }
+    private void HandleDeath()
+    {
+        if (isDead)
+            return;
+
+        isDead = true;
+
+        //Interrompe qualquer movimentação
+        movementDirection = Vector2.zero;
+
+        //Interrompe completamente a física do jogador
+        rb.linearVelocity = Vector2.zero;
+        rb.angularVelocity = 0f;
+        rb.simulated = false;
+
+        //Inicia a animação de morte
+        playerAnimator.PlayDeath();
+    }
+    #endregion
+
+    #region MOVEMENT
+    private void Update()
+    {
+        if (isDead)
+            return;
+        if (gameManager.IsPaused)
+            return;
+
         HandleMovement();
-
-        if (Input.GetKeyDown(KeyCode.K))
-        {
-            FindAnyObjectByType<HealthSystem>().TakeDamage(10f);
-        }
     }
-
-    void FixedUpdate()
+    private void FixedUpdate()
     {
-        if (movementDirection != Vector2.zero)
+        if (isDead)
         {
-            rb.MovePosition(rb.position + movementDirection * speed * Time.fixedDeltaTime);
-        }
-        else
-        {
-            // Impede que o jogador continue deslizando
             rb.linearVelocity = Vector2.zero;
+            return;
         }
+
+        rb.linearVelocity = movementDirection * speed;
     }
 
-    void HandleMovement()
+    private void HandleMovement()
     {
-        //BLOQUEIA CASO ANIMAÇÃO DE ATIRAR NÃO TENHA FINALIZADO
-        if (playerAnimator.IsShooting ||playerAnimator.IsShootAnimationPlaying)
+        if (playerAnimator.IsShooting ||
+            playerAnimator.IsShootAnimationPlaying)
         {
             movementDirection = Vector2.zero;
             return;
         }
-        //MOVIMENTAÇÃO
+
         float horizontal = 0f;
         float vertical = 0f;
 
-        if (Input.GetKey(KeyCode.UpArrow) ||
-            Input.GetKey(KeyCode.W))
-        {
+        if (Input.GetKey(KeyCode.UpArrow) || Input.GetKey(KeyCode.W))
             vertical = 1f;
-        }
 
-        if (Input.GetKey(KeyCode.DownArrow) ||
-            Input.GetKey(KeyCode.S))
-        {
+        if (Input.GetKey(KeyCode.DownArrow) || Input.GetKey(KeyCode.S))
             vertical = -1f;
-        }
 
-        if (Input.GetKey(KeyCode.RightArrow) ||
-            Input.GetKey(KeyCode.D))
-        {
+        if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D))
             horizontal = 1f;
-        }
 
-        if (Input.GetKey(KeyCode.LeftArrow) ||
-            Input.GetKey(KeyCode.A))
-        {
+        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A))
             horizontal = -1f;
-        }
 
         movementDirection = new Vector2(horizontal, vertical).normalized;
 
         if (movementDirection != Vector2.zero)
-        {
             lastDirection = movementDirection;
-        }
     }
+    #endregion
 }

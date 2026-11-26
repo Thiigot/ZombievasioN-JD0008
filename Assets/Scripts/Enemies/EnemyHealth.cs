@@ -5,16 +5,16 @@ using System.Collections;
 
 public class EnemyHealth : MonoBehaviour
 {
-    [Header("Vida")]
+    [Header("Health Stats")]
     [SerializeField] private float maxHealth = 50f;
 
-    [Header("Efeito de dano")]
+    [Header("Damage Blink")]
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private float blinkDuration = 0.1f;
     [SerializeField] private int blinkCount = 3;
 
-    private Collider2D[] colliders;
     private Coroutine blinkCoroutine;
+
 
     public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
@@ -25,13 +25,10 @@ public class EnemyHealth : MonoBehaviour
     private void Awake()
     {
         CurrentHealth = maxHealth;
-
-        if (spriteRenderer == null)
-            spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-
-        colliders = GetComponentsInChildren<Collider2D>();
+        spriteRenderer = GetComponentInChildren<SpriteRenderer>();
     }
 
+    #region DAMAGE AND BLINK
     public void TakeDamage(float damage)
     {
         if (IsDead || damage <= 0f)
@@ -66,7 +63,9 @@ public class EnemyHealth : MonoBehaviour
         spriteRenderer.enabled = true;
         blinkCoroutine = null;
     }
+    #endregion
 
+    #region DEATH
     private void Die()
     {
         if (IsDead)
@@ -82,12 +81,7 @@ public class EnemyHealth : MonoBehaviour
 
         if (spriteRenderer != null)
             spriteRenderer.enabled = true;
-
-        // Desativa imediatamente todas as colisões do zumbi.
-        foreach (Collider2D col in colliders)
-        {
-            col.enabled = false;
-        }
         OnDeath?.Invoke();
     }
+    #endregion
 }

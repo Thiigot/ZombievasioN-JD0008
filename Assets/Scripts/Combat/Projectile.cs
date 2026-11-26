@@ -16,6 +16,7 @@ public class Projectile : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
+    #region INSTANTIATE
     public void Initialize(Vector2 shootDirection, float projectileSpeed, float projectileDamage)
     {
         direction = shootDirection.normalized;
@@ -24,18 +25,17 @@ public class Projectile : MonoBehaviour
 
         rb.linearVelocity = direction * speed;
 
-        // Rotaciona o projétil para acompanhar a direção
+        //Rotaciona o projétil para acompanhar a direção
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
         transform.rotation = Quaternion.Euler(0f, 0f, angle);
 
         Destroy(gameObject, lifeTime);
     }
+    #endregion
 
+    #region COLLIDER
     void OnTriggerEnter2D(Collider2D collision)
     {
-        // Futuramente verificaremos se atingiu um inimigo
-        // e aplicaremos o dano.
-
         if (collision.CompareTag("Enemy"))
         {
             //Detecta inimigo e causa dano
@@ -44,4 +44,5 @@ public class Projectile : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    #endregion
 }

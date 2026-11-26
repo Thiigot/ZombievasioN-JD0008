@@ -1,45 +1,31 @@
 
 using UnityEngine;
 using System.Collections;
-using System.IO;
-using System;
 
 [RequireComponent(typeof(Rigidbody2D))]
 public class EnemyController : MonoBehaviour
 {
-    /*     
-     ESTE PROGRAMA TEM COMO FUNÇÃO DEFINIR O COMPORTAMENTO DO INIMIGO
-     */
-
-
-    [Header("Referências")]
-    private Transform player;
+    [Header("References")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private EnemyAnimator enemyAnimator;
     [SerializeField] private EnemyWakeUp enemyWakeUp;
-    [SerializeField] private EnemyAttack enemyAttack;
     [SerializeField] private EnemyHealth enemyHealth;
+    [SerializeField] private EnemyDropper enemyDropper;
+    [SerializeField] private EnemyContactDamage enemyContactDamage;
 
-    [Header("Movimentação")]
+    [Header("Movimentation")]
     [SerializeField] private float movementSpeed = 1.2f;
+    [SerializeField] private float stopDistance = 1.2f;
 
-    [Header("Ataque")]
-    [SerializeField] private float attackCooldown = 1f;
-
-    private bool attackDamageApplied;
-
-    [Header("Morte")]
+    [Header("Death")]
     [SerializeField] private float deathAnimationDuration = 1.5f;
     [SerializeField] private float destroyDelay = 2f;
 
+    private Transform player;
     private Vector2 movementDirection;
     private Vector2 lastDirection = Vector2.down;
-
     private bool isMoving;
-    private bool isAttacking;
     private bool isDead;
-
-    private float nextAttackTime;
 
     private void Awake()
     {
@@ -52,27 +38,22 @@ public class EnemyController : MonoBehaviour
         if (enemyWakeUp == null)
             enemyWakeUp = GetComponent<EnemyWakeUp>();
 
-        if (enemyAttack == null)
-            enemyAttack = GetComponent<EnemyAttack>();
-
         if (enemyHealth == null)
             enemyHealth = GetComponent<EnemyHealth>();
+
+        if (enemyDropper == null)
+            enemyDropper = GetComponent<EnemyDropper>();
+
+        if (enemyContactDamage == null)
+            enemyContactDamage = GetComponent<EnemyContactDamage>();
     }
 
     private void Start()
     {
-        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
-
+        GameObject playerObject =GameObject.FindGameObjectWithTag("Player");
         player = playerObject.transform;
-
-        enemyAnimator.SetMoving(false);
-        enemyAnimator.SetAttacking(false);
-        enemyAnimator.SetDirection(lastDirection);
-
-        enemyAnimator.OnAttackHit += HandleAttackHit;
-        enemyAnimator.OnAttackFinished += HandleAttackFinished;
-
         enemyHealth.OnDeath += HandleDeath;
+        enemyAnimator.SetMoving(false);
     }
 
     private void Update()
@@ -81,93 +62,73 @@ public class EnemyController : MonoBehaviour
             return;
 
         if (!enemyWakeUp.IsAwake)
+        {
+            StopMovement();
+            return;
+        }
+
+        UpdateMovement();
+    }
+    private void FixedUpdate()
+    {
+        if (isDead || !isMoving)
             return;
 
-        if (isAttacking)
-            return;
+        Vector2 newPosition =
+            rb.position +
+            movementDirection * movementSpeed * Time.fixedDeltaTime;
 
-        UpdateMovementAndAttack();
+        rb.MovePosition(newPosition);
     }
 
-    private void UpdateMovementAndAttack()
+    #region MOVEMENT
+    private void UpdateMovement()
     {
         Vector2 direction = (Vector2)(player.position - transform.position);
 
-        // Mantém direção que estava caso pare
+        float distanceToPlayer = direction.magnitude;
+
+        //Atualiza a direção mesmo quando estiver parado
         if (direction.sqrMagnitude > 0.001f)
         {
             lastDirection = direction.normalized;
 
             enemyAnimator.SetDirection(lastDirection);
-
-            enemyAttack.SetAttackDirection(lastDirection);
+            enemyContactDamage.SetAttackDirection(lastDirection);
         }
 
-        // Jogador dentro do alcance de ataque.
-        if (enemyAttack.IsPlayerInAttackRange())
+        //Se estiver dentro da distância para de mover
+        if (distanceToPlayer <= stopDistance)
         {
             StopMovement();
-
-            if (Time.time >= nextAttackTime)
-                StartAttack();
-
             return;
         }
 
-        // Jogador fora do alcance
+        //Se estiver fora da distância volta a se mover
         movementDirection = direction.normalized;
+
         SetMoving(true);
     }
 
-    private void FixedUpdate()
+    //Inicia movimento
+    private void SetMoving(bool value)
     {
-        if (isDead || !isMoving || isAttacking)
+        if (isMoving == value)
             return;
 
-            // Movimentação do inimigo
-            Vector2 newPosition = rb.position + movementDirection * movementSpeed * Time.fixedDeltaTime;
-            rb.MovePosition(newPosition);
-        }
-
-    private void StartAttack()
-    {
-        if (isAttacking || isDead)
-            return;
-
-        isAttacking = true;
-        attackDamageApplied = false;
-
-        StopMovement();
-
-        nextAttackTime = Time.time + attackCooldown;
-
-        enemyAnimator.SetDirection(lastDirection);
-
-        enemyAttack.SetAttackDirection(lastDirection);
-
-        enemyAnimator.SetAttacking(true);
+        isMoving = value;
+        enemyAnimator.SetMoving(isMoving);
     }
 
-    private void HandleAttackHit()
+    //Para movimento
+    private void StopMovement()
     {
-        if (isDead || !isAttacking || attackDamageApplied)
-            return;
-
-        attackDamageApplied = true;
-
-        enemyAttack.ApplyDamage();
+        movementDirection = Vector2.zero;
+        SetMoving(false);
     }
+    #endregion
 
-    private void HandleAttackFinished()
-    {
-        if (!isAttacking || isDead)
-            return;
-
-        isAttacking = false;
-
-        enemyAnimator.SetAttacking(false);
-    }
-
+    #region DEATH
     private void HandleDeath()
     {
         if (isDead)
@@ -175,16 +136,18 @@ public class EnemyController : MonoBehaviour
 
         isDead = true;
 
-        StopAllCoroutines();
+        StopMovement();
 
-        movementDirection = Vector2.zero;
-        isMoving = false;
-        isAttacking = false;
+        if (enemyDropper != null)
+            enemyDropper.TryDrop();
 
-        if (rb != null)
-            rb.simulated = false;
+        enemyContactDamage.SetDead();
+
+        rb.simulated = false;
 
         enemyAnimator.SetDead();
+
+        Debug.Log($"{name}: morreu!");
 
         StartCoroutine(DestroyAfterDeath());
     }
@@ -198,28 +161,10 @@ public class EnemyController : MonoBehaviour
         Destroy(gameObject);
     }
 
-
-    private void SetMoving(bool moving)
-    {
-        isMoving = moving;
-        enemyAnimator.SetMoving(moving);
-    }
-
-    private void StopMovement()
-    {
-        movementDirection = Vector2.zero;
-        SetMoving(false);
-    }
-
     private void OnDestroy()
     {
-        if (enemyAnimator != null)
-        {
-            enemyAnimator.OnAttackHit -= HandleAttackHit;
-            enemyAnimator.OnAttackFinished -= HandleAttackFinished;
-        }
-
         if (enemyHealth != null)
             enemyHealth.OnDeath -= HandleDeath;
     }
+    #endregion
 }

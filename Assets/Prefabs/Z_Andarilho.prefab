@@ -78,7 +78,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -530822252542669481, guid: 82b9ef95d8adc97488c82794e62c8ba4, type: 3}
+  m_Sprite: {fileID: -7210841801188441507, guid: 85f41142d8892a04d861797d53b48231, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -202,13 +202,11 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 0.6035967, y: -0.28867233}
-      - {x: 0.5988595, y: 0.26325274}
-      - {x: 0.4647193, y: 0.25300038}
-      - {x: 0.04195851, y: 0.13556531}
-      - {x: 0.041398495, y: -0.027431734}
-      - {x: 0.3236537, y: -0.21591699}
-      - {x: 0.459378, y: -0.30702364}
+    - - {x: 0.23316512, y: -0.008533519}
+      - {x: 0.23768876, y: 0.10118897}
+      - {x: 0.23551485, y: 0.19049004}
+      - {x: 0.07437128, y: 0.16797808}
+      - {x: 0.07612645, y: -0.0089101605}
   m_UseDelaunayMesh: 0
 --- !u!1 &3998676715393684835
 GameObject:
@@ -221,11 +219,12 @@ GameObject:
   - component: {fileID: 4803391282618582586}
   - component: {fileID: 5454541578105252146}
   - component: {fileID: 9060023495378187078}
-  - component: {fileID: 3078850837178809498}
-  - component: {fileID: 159133189183759945}
   - component: {fileID: 2680491776475053313}
   - component: {fileID: 5653198623253152565}
-  m_Layer: 0
+  - component: {fileID: 7768211707797404118}
+  - component: {fileID: 3078850837178809498}
+  - component: {fileID: 7724205567757119933}
+  m_Layer: 6
   m_Name: Z_Andarilho
   m_TagString: Enemy
   m_Icon: {fileID: 0}
@@ -257,7 +256,7 @@ Rigidbody2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3998676715393684835}
-  m_BodyType: 1
+  m_BodyType: 0
   m_Simulated: 1
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
@@ -313,6 +312,62 @@ CapsuleCollider2D:
   m_Offset: {x: 0.032582395, y: -0.025693476}
   m_Size: {x: 0.123380974, y: 0.342934}
   m_Direction: 0
+--- !u!114 &2680491776475053313
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3998676715393684835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b00266f29e909a54395889d930d2c857, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  rb: {fileID: 5454541578105252146}
+  enemyAnimator: {fileID: 1699455677559021737}
+  enemyWakeUp: {fileID: 5653198623253152565}
+  enemyHealth: {fileID: 3078850837178809498}
+  enemyDropper: {fileID: 7724205567757119933}
+  enemyContactDamage: {fileID: 7768211707797404118}
+  movementSpeed: 0.8
+  stopDistance: 0.25
+  deathAnimationDuration: 1.5
+  destroyDelay: 2
+--- !u!114 &5653198623253152565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3998676715393684835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e2ac6a2400db8594eba1577e3b96bb71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  enemyAnimator: {fileID: 1699455677559021737}
+  attackpoint: {fileID: 1292262679612354978}
+  wakeUpDistance: 2
+  idleAfterWakeUp: 0.5
+--- !u!114 &7768211707797404118
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3998676715393684835}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0d2dc3866f246848ae029ba041a1671, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  damage: 10
+  damageCooldown: 1.5
+  attackPoint: {fileID: 399237973055348894}
+  playerLayer:
+    serializedVersion: 2
+    m_Bits: 8
 --- !u!114 &3078850837178809498
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -329,7 +384,7 @@ MonoBehaviour:
   spriteRenderer: {fileID: 3502950985134486528}
   blinkDuration: 0.1
   blinkCount: 3
---- !u!114 &159133189183759945
+--- !u!114 &7724205567757119933
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -338,48 +393,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 3998676715393684835}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d63eeed76824d924ca67bb7c44decea7, type: 3}
+  m_Script: {fileID: 11500000, guid: 3f00aeb4af25da248b841e452d327789, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  damage: 10
-  attackHitbox: {fileID: 399237973055348894}
-  playerLayer:
-    serializedVersion: 2
-    m_Bits: 8
---- !u!114 &2680491776475053313
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3998676715393684835}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b00266f29e909a54395889d930d2c857, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  rb: {fileID: 5454541578105252146}
-  enemyAnimator: {fileID: 1699455677559021737}
-  enemyWakeUp: {fileID: 5653198623253152565}
-  enemyAttack: {fileID: 159133189183759945}
-  enemyHealth: {fileID: 3078850837178809498}
-  movementSpeed: 1
-  attackCooldown: 1
-  attackAnimationDuration: 1.2
-  deathAnimationDuration: 1.5
-  destroyDelay: 2
---- !u!114 &5653198623253152565
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3998676715393684835}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e2ac6a2400db8594eba1577e3b96bb71, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  enemyAnimator: {fileID: 1699455677559021737}
-  wakeUpDistance: 1
-  idleAfterWakeUp: 0.5
+  dropChancePercent: 20
+  ammoDropPrefab: {fileID: 2594509532816566243, guid: 0c2bd290104b2944a8804bee742fa0a6, type: 3}
+  healthDropPrefab: {fileID: 1482250123185766311, guid: 31f388e33c4a56c4f93322140c887623, type: 3}
