@@ -78,7 +78,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: -7210841801188441507, guid: 85f41142d8892a04d861797d53b48231, type: 3}
+  m_Sprite: {fileID: -530822252542669481, guid: 82b9ef95d8adc97488c82794e62c8ba4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -309,8 +309,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.032582395, y: -0.025693476}
-  m_Size: {x: 0.123380974, y: 0.342934}
+  m_Offset: {x: 0.026895411, y: -0.037067473}
+  m_Size: {x: 0.1631899, y: 0.39980388}
   m_Direction: 0
 --- !u!114 &2680491776475053313
 MonoBehaviour:
@@ -365,9 +365,6 @@ MonoBehaviour:
   damage: 10
   damageCooldown: 1.5
   attackPoint: {fileID: 399237973055348894}
-  playerLayer:
-    serializedVersion: 2
-    m_Bits: 8
 --- !u!114 &3078850837178809498
 MonoBehaviour:
   m_ObjectHideFlags: 0
