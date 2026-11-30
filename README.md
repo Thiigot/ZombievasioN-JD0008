@@ -3,7 +3,7 @@
 <br>
 Olá, Os alunos de jogos digitais, Brenda Santos Pinheiro e Thiago Lopes da UNEB, se propuseram a fazer um minigame de apocalipse zumbi para a aula de prototipagem-para-jogos sob a orientação de Murillo Boratto.
 <br>
-<img src="https://clan.fastly.steamstatic.com/images//4460946/3ab5ae515b648cc78730233a9d4d103ccae889a8.png" alt="Apocalipse zumbi" width="500" height="600">
+<img src="https://clan.fastly.steamstatic.com/images//4460946/3ab5ae515b648cc78730233a9d4d103ccae889a8.png" alt="Apocalipse zumbi">
 <br>
 Resumo: A Chapada da diamantina está infectada e você, Capitão/Capitã Silva deve exterminar as hordas e sair da ilha.
 <br>
