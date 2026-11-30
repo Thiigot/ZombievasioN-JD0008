@@ -24,15 +24,22 @@ public class GameManager : MonoBehaviour
 
     [Header("Game Over")]
     [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private GameObject winPanel;
     [SerializeField] private Image gameOverBackground;
     [SerializeField] private TMP_Text gameOverReasonText;
+    [SerializeField] private TMP_Text wintext;
+    [SerializeField] private TMP_Text pointsText;
     [SerializeField] private GameObject restartButton;
+    [SerializeField] private GameObject winRestartButton;
 
     [SerializeField] private float gameOverDelay = 1f;
     [SerializeField] private float fadeDuration = 3f;
 
-    private bool gameOverStarted;
-    private bool defeatedByTime;
+    public bool gameOverStarted = false;
+    public bool hasWon = false;
+    private bool defeatedByTime = false;
+    public int kills = 0;
+    public int points = 0;
 
     private void Awake()
     {
@@ -45,6 +52,17 @@ public class GameManager : MonoBehaviour
         gameOverPanel.SetActive(false);
         gameOverReasonText.gameObject.SetActive(false);
         restartButton.gameObject.SetActive(false);
+        winRestartButton.gameObject.SetActive(false);
+        pointsText.gameObject.SetActive(false);
+        wintext.gameObject.SetActive(false);
+    }
+    private void Start()
+    {
+        if (playerHealth == null)
+            playerHealth = FindFirstObjectByType<HealthSystem>();
+
+        if (playerAnimator == null)
+            playerAnimator = FindFirstObjectByType<PlayerAnimator>();
     }
 
     private void OnEnable()
@@ -221,5 +239,61 @@ public class GameManager : MonoBehaviour
             UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex
         );
     }
+    #endregion
+
+    #region WINGAME
+    public void GameWon()
+    {
+        if (hasWon)
+            return;
+        hasWon = true;
+        StartCoroutine(ShowGameWinAfterDelay());
+    }
+    private IEnumerator ShowGameWinAfterDelay()
+    {
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(gameOverDelay);
+        pausePanel.SetActive(false);
+
+        winPanel.SetActive(true);
+
+        if (pointsText != null)
+        {
+            pointsText.text = $" PONTUAÇÃO FINAL: {points} \n ABATES: {kills}";
+        }
+
+        // Define o Alpha inicial do fundo.
+        Color backgroundColor = winPanel.GetComponent<Image>().color;
+        backgroundColor.a = 0f;
+        winPanel.GetComponent<Image>().color = backgroundColor;
+        // Executa o Fade In.
+        float elapsedTime = 0f;
+
+        while (elapsedTime < fadeDuration)
+        {
+            elapsedTime += Time.unscaledDeltaTime;
+
+            float alpha = Mathf.Clamp01(elapsedTime / fadeDuration);
+
+            backgroundColor.a = alpha;
+            winPanel.GetComponent<Image>().color = backgroundColor;
+
+            yield return null;
+        }
+
+        // Garante Alpha máximo.
+        backgroundColor.a = 1f;
+        winPanel.GetComponent<Image>().color = backgroundColor;
+
+
+        Time.timeScale = 0f;
+        yield return new WaitForSeconds(gameOverDelay);
+
+        // Ativa os demais elementos após o Fade.
+        wintext.gameObject.SetActive(true);
+        pointsText.gameObject.SetActive(true);
+        winRestartButton.SetActive(true);
+    }
+
     #endregion
 }

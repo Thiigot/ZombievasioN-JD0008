@@ -2,7 +2,11 @@ using UnityEngine;
 
 public class GeradorPersonagem : MonoBehaviour
 {
-    public GameObject[] personagens;
+    [Header("Referências")]
+    [SerializeField] private Animator playerAnimator;
+
+    [Header("Animator Controllers")]
+    [SerializeField] private RuntimeAnimatorController[] personagens;
 
     void Awake()
     {
@@ -12,11 +16,8 @@ public class GeradorPersonagem : MonoBehaviour
 
         if (escolhido >= 0 && escolhido < personagens.Length)
         {
-            Instantiate(
-                personagens[escolhido],
-                transform.position,
-                transform.rotation
-            );
+            playerAnimator.runtimeAnimatorController =
+                personagens[escolhido];
         }
     }
 }

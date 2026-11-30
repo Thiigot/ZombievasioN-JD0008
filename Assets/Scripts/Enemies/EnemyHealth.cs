@@ -14,6 +14,7 @@ public class EnemyHealth : MonoBehaviour
     [SerializeField] private int blinkCount = 3;
 
     private Coroutine blinkCoroutine;
+    
 
 
     public float CurrentHealth { get; private set; }
@@ -78,7 +79,6 @@ public class EnemyHealth : MonoBehaviour
             StopCoroutine(blinkCoroutine);
             blinkCoroutine = null;
         }
-
         if (spriteRenderer != null)
             spriteRenderer.enabled = true;
         OnDeath?.Invoke();

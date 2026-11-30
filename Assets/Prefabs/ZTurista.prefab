@@ -332,6 +332,7 @@ MonoBehaviour:
   enemyContactDamage: {fileID: 7768211707797404118}
   movementSpeed: 1.25
   stopDistance: 0.25
+  points: 4
   deathAnimationDuration: 1.5
   destroyDelay: 2
 --- !u!114 &5653198623253152565

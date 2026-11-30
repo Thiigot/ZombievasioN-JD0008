@@ -12,10 +12,12 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private EnemyHealth enemyHealth;
     [SerializeField] private EnemyDropper enemyDropper;
     [SerializeField] private EnemyContactDamage enemyContactDamage;
+    private GameManager gameManager;
 
     [Header("Movimentation")]
     [SerializeField] private float movementSpeed = 1.2f;
     [SerializeField] private float stopDistance = 1.2f;
+    [SerializeField] private int points;
 
     [Header("Death")]
     [SerializeField] private float deathAnimationDuration = 1.5f;
@@ -46,6 +48,8 @@ public class EnemyController : MonoBehaviour
 
         if (enemyContactDamage == null)
             enemyContactDamage = GetComponent<EnemyContactDamage>();
+
+        gameManager = FindFirstObjectByType<GameManager>();
     }
 
     private void Start()
@@ -67,8 +71,7 @@ public class EnemyController : MonoBehaviour
 
     if (player == null)
     {
-        GameObject playerObject =
-            GameObject.FindGameObjectWithTag("Player");
+        GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
 
         if (playerObject == null)
             return;
@@ -155,6 +158,9 @@ public class EnemyController : MonoBehaviour
 
         if (enemyDropper != null)
             enemyDropper.TryDrop();
+
+        gameManager.kills++;
+        gameManager.points += points;
 
         enemyContactDamage.SetDead();
 

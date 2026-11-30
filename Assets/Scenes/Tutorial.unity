@@ -632,7 +632,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Vit\xF3ria e Derrota :\nPara ganhar deve derrotar a horda final e entrar
+  m_text: "Vit\xF3ria e Derrota :\nPara ganhar deve sobreviver a horda final e entrar
     no helicoptero\n\nPara perder deve ou zerar o temporizador ou deixar a vida chegar
     a 0\n"
   m_isRightToLeft: 0
@@ -772,7 +772,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "Pontua\xE7\xE3o :\nCada Zumbi possui uma quantidade de pontos\nAndarilho
-    - 4 pontos\nRural - 8 pontos\nTurista - 3 pontos\n"
+    - 3 pontos\nTurista - 4 pontos\nRural - 8 pontos\n\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -989,7 +989,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_text: "Controle :\nW A S D - Movimenta\xE7\xE3o\nMouse - Mirar/Dire\xE7\xE3o\nBot\xE3o
-    Direito - Atira\nR - Atira\n"
+    Direito - Atira\nR - Recarrega\n"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

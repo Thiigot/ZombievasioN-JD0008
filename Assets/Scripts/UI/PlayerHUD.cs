@@ -34,6 +34,12 @@ public class PlayerHUD : MonoBehaviour
 
     void Start()
     {
+        if (healthSystem == null)
+            healthSystem = FindFirstObjectByType<HealthSystem>();
+
+        if (playerAmmo == null)
+            playerAmmo = FindFirstObjectByType<PlayerAmmo>();
+
         //Configura o retrato
         if (portraitImage != null)
             portraitImage.sprite = portraitSprite;

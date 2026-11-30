@@ -44,30 +44,34 @@ public class EnemyWakeUp : MonoBehaviour
 
     private void Update()
     {
-    if (IsAwake)
-        return;
-
-    if (player == null)
-    {
-        GameObject playerObject =
-            GameObject.FindGameObjectWithTag("Player");
-
-        if (playerObject == null)
+        if (IsAwake)
             return;
 
-        player = playerObject.transform;
-    }
+        if (player == null)
+        {
+            GameObject playerObject =
+                GameObject.FindGameObjectWithTag("Player");
 
-    float distance = Vector2.Distance(
-        transform.position,
-        player.position
-    );
+            if (playerObject == null)
+                return;
 
-    if (distance <= wakeUpDistance)
-        StartWakeUp();
+            player = playerObject.transform;
+        }
+
+        float distance = Vector2.Distance(
+            transform.position,
+            player.position
+        );
+
+        if (distance <= wakeUpDistance)
+            StartWakeUp();
     }
 
     #region WAKEUP START/FINISH
+    public void ForceWakeUp()
+    {
+        StartWakeUp();
+    }
     private void StartWakeUp()
     {
         if (IsAwake || IsWakingUp)

@@ -7,6 +7,7 @@ public class HealthSystem : MonoBehaviour
     [Header("Configurações de vida")]
     [SerializeField] private float maxHealth = 100f;
 
+    [SerializeField] GameManager gameManager;
     public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
 
@@ -25,7 +26,7 @@ public class HealthSystem : MonoBehaviour
     //Receber dano
     public void TakeDamage(float damage)
     {
-        if (IsDead || damage <= 0f)
+        if (IsDead || damage <= 0f || gameManager.hasWon)
             return;
 
         CurrentHealth = Mathf.Max(0f, CurrentHealth - damage);
@@ -41,7 +42,7 @@ public class HealthSystem : MonoBehaviour
     //Recuperar vida
     public void Heal(float amount)
     {
-        if (IsDead || amount <= 0f)
+        if (IsDead || amount <= 0f || gameManager.hasWon)
             return;
 
         CurrentHealth = Mathf.Min(maxHealth, CurrentHealth + amount);
