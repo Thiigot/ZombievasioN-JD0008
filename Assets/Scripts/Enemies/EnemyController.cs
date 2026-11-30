@@ -50,24 +50,39 @@ public class EnemyController : MonoBehaviour
 
     private void Start()
     {
-        GameObject playerObject =GameObject.FindGameObjectWithTag("Player");
+    GameObject playerObject =
+        GameObject.FindGameObjectWithTag("Player");
+
+    if (playerObject != null)
         player = playerObject.transform;
-        enemyHealth.OnDeath += HandleDeath;
-        enemyAnimator.SetMoving(false);
+
+    enemyHealth.OnDeath += HandleDeath;
+    enemyAnimator.SetMoving(false);
     }
 
     private void Update()
     {
-        if (isDead || player == null)
+    if (isDead)
+        return;
+
+    if (player == null)
+    {
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag("Player");
+
+        if (playerObject == null)
             return;
 
-        if (!enemyWakeUp.IsAwake)
-        {
-            StopMovement();
-            return;
-        }
+        player = playerObject.transform;
+    }
 
-        UpdateMovement();
+    if (!enemyWakeUp.IsAwake)
+    {
+        StopMovement();
+        return;
+    }
+
+    UpdateMovement();
     }
     private void FixedUpdate()
     {
@@ -88,7 +103,7 @@ public class EnemyController : MonoBehaviour
 
         float distanceToPlayer = direction.magnitude;
 
-        //Atualiza a direção mesmo quando estiver parado
+        //Atualiza a direï¿½ï¿½o mesmo quando estiver parado
         if (direction.sqrMagnitude > 0.001f)
         {
             lastDirection = direction.normalized;
@@ -97,14 +112,14 @@ public class EnemyController : MonoBehaviour
             enemyContactDamage.SetAttackDirection(lastDirection);
         }
 
-        //Se estiver dentro da distância para de mover
+        //Se estiver dentro da distï¿½ncia para de mover
         if (distanceToPlayer <= stopDistance)
         {
             StopMovement();
             return;
         }
 
-        //Se estiver fora da distância volta a se mover
+        //Se estiver fora da distï¿½ncia volta a se mover
         movementDirection = direction.normalized;
 
         SetMoving(true);

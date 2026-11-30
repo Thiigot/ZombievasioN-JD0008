@@ -25,29 +25,46 @@ public class EnemyWakeUp : MonoBehaviour
 
     private void Start()
     {
-        //Identifica player na cena
-        if (player == null)
-        {
-            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");            
-            player = playerObject.transform;
-        }
+    if (player == null)
+    {
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag("Player");
 
-        IsAwake = false;
-        IsWakingUp = false;
-        enemyAnimator.SetAwake(false);
-        enemyAnimator.SetMoving(false);
-        enemyAnimator.OnWakeUpFinished += HandleWakeUpFinished;
+        if (playerObject != null)
+            player = playerObject.transform;
+    }
+
+    IsAwake = false;
+    IsWakingUp = false;
+
+    enemyAnimator.SetAwake(false);
+    enemyAnimator.SetMoving(false);
+    enemyAnimator.OnWakeUpFinished += HandleWakeUpFinished;
     }
 
     private void Update()
     {
-        if (IsAwake || player == null)
+    if (IsAwake)
+        return;
+
+    if (player == null)
+    {
+        GameObject playerObject =
+            GameObject.FindGameObjectWithTag("Player");
+
+        if (playerObject == null)
             return;
 
-        //Verifica distancia do player para triggar
-        float distance = Vector2.Distance(transform.position, player.position);
-        if (distance <= wakeUpDistance)
-            StartWakeUp();
+        player = playerObject.transform;
+    }
+
+    float distance = Vector2.Distance(
+        transform.position,
+        player.position
+    );
+
+    if (distance <= wakeUpDistance)
+        StartWakeUp();
     }
 
     #region WAKEUP START/FINISH
@@ -65,7 +82,7 @@ public class EnemyWakeUp : MonoBehaviour
         enemyAnimator.SetAwake(true);
     }
 
-    //Trigga no animator quando finaliza animação de wake up
+    //Trigga no animator quando finaliza animaï¿½ï¿½o de wake up
     private void HandleWakeUpFinished()
     {
         if (!IsWakingUp)
@@ -73,7 +90,7 @@ public class EnemyWakeUp : MonoBehaviour
         StartCoroutine(FinishWakeUp());
     }
 
-    //Inicializa inimigo de fato após wake up
+    //Inicializa inimigo de fato apï¿½s wake up
     private IEnumerator FinishWakeUp()
     {
         yield return new WaitForSeconds(idleAfterWakeUp);

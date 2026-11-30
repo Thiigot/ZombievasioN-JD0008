@@ -19,7 +19,16 @@ public class PlayerAnimator : MonoBehaviour
 
     void Awake()
     {
-        animator = GetComponent<Animator>();
+    animator = GetComponent<Animator>();
+
+    if (playerController == null)
+        playerController = GetComponent<PlayerController>();
+
+    if (aimController == null)
+        aimController = GetComponent<AimController>();
+
+    if (gameManager == null)
+        gameManager = FindFirstObjectByType<GameManager>();
     }
 
     void Update()
@@ -93,7 +102,7 @@ public class PlayerAnimator : MonoBehaviour
         // Ativa o estado de morte.
         animator.SetBool("IsDead", true);
     }
-    //Toca no final da animação de morte
+    //Toca no final da animaï¿½ï¿½o de morte
     public void AnimationDeathFinished()
     {
         OnDeathAnimationFinished?.Invoke();

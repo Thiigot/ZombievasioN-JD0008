@@ -26,7 +26,20 @@ public class WeaponController : MonoBehaviour
     private float nextFireTime;
     private bool isReloading;
     private bool isFiring;
+    void Awake()
+    {
+    if (playerAmmo == null)
+        playerAmmo = GetComponent<PlayerAmmo>();
 
+    if (aimController == null)
+        aimController = GetComponent<AimController>();
+
+    if (playerAnimator == null)
+        playerAnimator = GetComponent<PlayerAnimator>();
+
+    if (gameManager == null)
+        gameManager = FindFirstObjectByType<GameManager>();
+    }
     void Update()
     {
         if (gameManager.IsPaused)
@@ -51,7 +64,7 @@ public class WeaponController : MonoBehaviour
             return;
         }
 
-        //Disparo automático enquanto o botão estiver pressionado
+        //Disparo automï¿½tico enquanto o botï¿½o estiver pressionado
         if (Input.GetMouseButton(0))
         {
             TryShoot();
@@ -64,7 +77,7 @@ public class WeaponController : MonoBehaviour
     #endregion
 
     #region ANIMATION AND POSITION
-    //Atualiza a posição do ponto de disparo
+    //Atualiza a posiï¿½ï¿½o do ponto de disparo
     void UpdateFirePoint()
     {
         if (aimController == null || firePoint == null)
@@ -127,14 +140,14 @@ public class WeaponController : MonoBehaviour
 
         Vector2 direction = aimController.AimDirection.normalized;
 
-        //Calcula a rotação do projétil
+        //Calcula a rotaï¿½ï¿½o do projï¿½til
         float angle = Mathf.Atan2(
             direction.y,
             direction.x
         ) * Mathf.Rad2Deg;
         Quaternion projectileRotation = Quaternion.Euler(0f, 0f, angle);
 
-        //Cria o projétil
+        //Cria o projï¿½til
         GameObject projectile = Instantiate(
             projectilePrefab,
             firePoint.position,
@@ -157,7 +170,7 @@ public class WeaponController : MonoBehaviour
         //CoolDown do disparo
         nextFireTime = Time.time + fireRate;
 
-        //Ativa a animação apenas no início da sequência de disparos
+        //Ativa a animaï¿½ï¿½o apenas no inï¿½cio da sequï¿½ncia de disparos
         if (!isFiring && playerAnimator != null)
         {
             playerAnimator.SetShooting(true);

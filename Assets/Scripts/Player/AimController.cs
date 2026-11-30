@@ -8,7 +8,14 @@ public class AimController : MonoBehaviour
     [SerializeField] private GameManager gameManager;
 
     public Vector2 AimDirection { get; private set; } = Vector2.down;
+    void Awake()
+    {
+    if (mainCamera == null)
+        mainCamera = Camera.main;
 
+    if (gameManager == null)
+        gameManager = FindFirstObjectByType<GameManager>();
+    }
     void Update()
     {
         if (gameManager.IsPaused)
@@ -21,7 +28,7 @@ public class AimController : MonoBehaviour
         if (mainCamera == null)
             return;
 
-        //Cria um raio a partir da posição do mouse
+        //Cria um raio a partir da posiï¿½ï¿½o do mouse
         Ray ray = mainCamera.ScreenPointToRay(Input.mousePosition);
 
         //Plano XY na altura do jogador
@@ -30,7 +37,7 @@ public class AimController : MonoBehaviour
             new Vector3(0f, 0f, transform.position.z)
         );
 
-        //Verifica a interseção do raio com o plano
+        //Verifica a interseï¿½ï¿½o do raio com o plano
         if (playerPlane.Raycast(ray, out float distance))
         {
             Vector3 mouseWorldPosition = ray.GetPoint(distance);
@@ -38,7 +45,7 @@ public class AimController : MonoBehaviour
             Vector2 direction =
                 (Vector2)(mouseWorldPosition - transform.position);
 
-            //Atualiza a mira apenas se houver uma direção válida
+            //Atualiza a mira apenas se houver uma direï¿½ï¿½o vï¿½lida
             if (direction.sqrMagnitude > 0.001f)
             {
                 AimDirection = direction.normalized;

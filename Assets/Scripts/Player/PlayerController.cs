@@ -25,7 +25,16 @@ public class PlayerController : MonoBehaviour
 
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+    rb = GetComponent<Rigidbody2D>();
+
+    if (playerAnimator == null)
+        playerAnimator = GetComponent<PlayerAnimator>();
+
+    if (healthSystem == null)
+        healthSystem = GetComponent<HealthSystem>();
+
+    if (gameManager == null)
+        gameManager = FindFirstObjectByType<GameManager>();
     }
 
     #region DEATH MANAGEMENT
@@ -45,15 +54,15 @@ public class PlayerController : MonoBehaviour
 
         isDead = true;
 
-        //Interrompe qualquer movimentação
+        //Interrompe qualquer movimentaï¿½ï¿½o
         movementDirection = Vector2.zero;
 
-        //Interrompe completamente a física do jogador
+        //Interrompe completamente a fï¿½sica do jogador
         rb.linearVelocity = Vector2.zero;
         rb.angularVelocity = 0f;
         rb.simulated = false;
 
-        //Inicia a animação de morte
+        //Inicia a animaï¿½ï¿½o de morte
         playerAnimator.PlayDeath();
     }
     #endregion
